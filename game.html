@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game</title>
+
+  <style>
+    :root{
+      --primary: #26747E;
+      --primary-2: #1D5E66;
+      --primary-3: #3B8C96;
+
+      --bg: #F2FBFB;
+      --surface: rgba(255,255,255,0.88);
+      --border: rgba(38,116,126,0.16);
+
+      --text: #0E1B1D;
+      --muted: #3E5B60;
+
+      --shadow: 0 18px 50px rgba(0,0,0,0.06);
+      --radius: 22px;
+
+      --max: 860px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ margin:0; padding:0; }
+
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.5;
+      background:
+        radial-gradient(900px 420px at 30% 0%, rgba(38,116,126,0.22), transparent 70%),
+        radial-gradient(720px 360px at 85% 10%, rgba(59,140,150,0.16), transparent 65%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    a{ color: inherit; }
+
+    .container{
+      width: min(100% - 2rem, var(--max));
+      margin: 0 auto;
+      padding: 1.2rem 0 2.2rem;
+    }
+
+    /* =========================
+       TOPBAR
+       ========================= */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(242,251,251,0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(38,116,126,0.12);
+    }
+
+    .topbar__inner{
+      width: min(100% - 2rem, var(--max));
+      margin: 0 auto;
+      padding: 0.85rem 0;
+      display:flex;
+      align-items:center;
+      justify-content: center;
+    }
+
+    /* brand tidak dipakai */
+    .brand{ display:none; }
+
+    .nav{
+      display:flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      justify-content:center;
+    }
+
+    .nav a{
+      text-decoration:none;
+      color: var(--primary-2);
+      padding: 0.5rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 720;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .nav a:hover{
+      background: rgba(38,116,126,0.10);
+      border-color: rgba(38,116,126,0.14);
+    }
+
+    .nav a.active{
+      background: rgba(38,116,126,0.14);
+      border-color: rgba(38,116,126,0.20);
+    }
+
+    /* Mobile navbar: 1 baris scroll */
+    @media (max-width: 720px){
+      .topbar__inner{
+        justify-content: center;
+      }
+
+      .nav{
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        max-width: 100%;
+        justify-content: flex-start;
+        padding-bottom: 3px;
+      }
+
+      .nav::-webkit-scrollbar{ display: none; }
+
+      .nav a{
+        flex: 0 0 auto;
+        font-size: 0.92rem;
+        padding: 0.5rem 0.75rem;
+      }
+    }
+
+    /* =========================
+       CARDS / TEXT
+       ========================= */
+    .card{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .section{ margin: 1rem 0; }
+    .center{ text-align:center; }
+
+    .kicker{
+      display:inline-flex;
+      align-items:center;
+      gap:0.55rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(38,116,126,0.12);
+      border: 1px solid rgba(38,116,126,0.20);
+      color: var(--primary-2);
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    h1{
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+      line-height: 1.12;
+      margin: 0.7rem 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2{
+      font-size: clamp(1.1rem, 3.2vw, 1.45rem);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    p{
+      margin: 0.55rem 0;
+      color: var(--muted);
+    }
+
+    /* =========================
+       BUTTONS
+       ========================= */
+    .btn{
+      height:44px;
+      padding: 0 1.05rem;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      user-select:none;
+      transition: transform 0.08s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      min-width: 150px;
+      font-family: inherit;
+    }
+
+    .btn:active{ transform: translateY(1px); }
+
+    .btnPrimary{
+      background: linear-gradient(135deg, var(--primary-2), var(--primary));
+      color:#fff;
+      box-shadow: 0 16px 40px rgba(38,116,126,0.22);
+    }
+
+    .btnGhost{
+      background: rgba(255,255,255,0.70);
+      border: 1px solid rgba(38,116,126,0.22);
+      color: var(--primary-2);
+    }
+
+    /* =========================
+       GAME
+       ========================= */
+    .gameWrap{ display: grid; gap: 1rem; }
+
+    .gameTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .gameNote{
+      color: var(--muted);
+      margin: 0.25rem 0 0;
+      font-size: 0.98rem;
+    }
+
+    .pillRow{
+      display:flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(38,116,126,0.16);
+      color: #12363a;
+      font-weight: 820;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 24px rgba(38,116,126,0.10);
+      white-space: nowrap;
+    }
+
+    .pill span{
+      color: var(--muted);
+      font-weight: 760;
+    }
+
+    .gameArea{
+      position: relative;
+      width: 100%;
+      height: 360px;
+      border-radius: 22px;
+      background:
+        radial-gradient(900px 420px at 20% 0%, rgba(38,116,126,0.18), transparent 70%),
+        radial-gradient(720px 360px at 85% 20%, rgba(59,140,150,0.14), transparent 65%),
+        rgba(255,255,255,0.70);
+      border: 1px solid rgba(38,116,126,0.16);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 720px){
+      .gameArea{ height: 420px; }
+    }
+
+    .gameBtns{
+      display:flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+
+    /* Hearts */
+    .spawn{
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: 1px solid rgba(38,116,126,0.18);
+      background: radial-gradient(circle at top, rgba(255,255,255,0.95), rgba(38,116,126,0.12));
+      box-shadow: 0 18px 42px rgba(38,116,126,0.18);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transform: scale(0.98);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .spawn:active{ transform: scale(0.92); }
+    .spawn .emoji{ font-size: 1.6rem; line-height: 1; }
+
+    .fadeOut{
+      opacity: 0;
+      transform: scale(1.25);
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 1.2rem;
+      transform: translateX(-50%);
+      background: #0f2326;
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 14px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      max-width: min(440px, calc(100vw - 2rem));
+      text-align: center;
+      z-index: 1000;
+    }
+
+    .toast.show{ opacity: 1; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="letter.html">Surat</a>
+        <a href="spotify.html">Spotify</a>
+        <a href="gallery.html">Galeri</a>
+        <a class="active" href="game.html">Game</a>
+        <a href="final.html">Penutup</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section card center">
+      <div class="kicker">🎮 Game</div>
+      <h1>Catch the Hearts</h1>
+      <p>Game kecil yang ringan—cukup untuk bikin kamu senyum sebentar.</p>
+    </section>
+
+    <section class="section card">
+      <div class="gameWrap">
+        <div class="gameTop">
+          <div>
+            <h2>Tangkap hati yang muncul</h2>
+            <p class="gameNote">Tekan mulai kalau kamu sudah siap.</p>
+          </div>
+
+          <div class="pillRow">
+            <div class="pill">⏳ <span>Waktu:</span> <b id="timeLeft">30</b></div>
+            <div class="pill">💎 <span>Skor:</span> <b id="score">0</b></div>
+            <div class="pill">🔥 <span>Combo:</span> <b id="combo">0</b></div>
+            <div class="pill">🏆 <span>Best:</span> <b id="best">0</b></div>
+          </div>
+        </div>
+
+        <div class="gameArea" id="gameArea"></div>
+
+        <div class="gameBtns">
+          <button class="btn btnPrimary" id="startBtn" type="button">Mulai (30 detik)</button>
+          <button class="btn btnGhost" id="resetBtn" type="button">Ulang</button>
+          <a class="btn btnGhost" href="gallery.html">Kembali</a>
+          <a class="btn btnPrimary" href="final.html">Lanjut</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script>
+    const gameArea = document.getElementById("gameArea");
+    const startBtn = document.getElementById("startBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const timeLeftEl = document.getElementById("timeLeft");
+    const scoreEl = document.getElementById("score");
+    const comboEl = document.getElementById("combo");
+    const bestEl = document.getElementById("best");
+
+    const toastEl = document.getElementById("toast");
+
+    const GAME_DURATION = 30;
+    const SPAWN_EVERY = 600;
+    const HEART_LIFETIME = 1200;
+
+    const BEST_KEY = "loveGameBestScore";
+
+    let running = false;
+    let timeLeft = GAME_DURATION;
+    let score = 0;
+    let combo = 0;
+    let best = Number(localStorage.getItem(BEST_KEY) || 0);
+
+    let timerInterval = null;
+    let spawnInterval = null;
+    let lastTapTime = 0;
+
+    bestEl.textContent = best;
+
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    function resetStats(){
+      timeLeft = GAME_DURATION;
+      score = 0;
+      combo = 0;
+      timeLeftEl.textContent = timeLeft;
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+    }
+
+    function clearHearts(){
+      gameArea.querySelectorAll(".spawn").forEach(el => el.remove());
+    }
+
+    function endGame(){
+      running = false;
+      clearInterval(timerInterval);
+      clearInterval(spawnInterval);
+      timerInterval = null;
+      spawnInterval = null;
+
+      clearHearts();
+      startBtn.disabled = false;
+      startBtn.textContent = "Mulai (30 detik)";
+
+      if(score > best){
+        best = score;
+        localStorage.setItem(BEST_KEY, String(best));
+        bestEl.textContent = best;
+        toast("Best baru! ✨");
+      } else {
+        toast("Selesai. Manis juga skornya 🙂");
+      }
+    }
+
+    function startGame(){
+      if(running) return;
+      running = true;
+
+      resetStats();
+      clearHearts();
+
+      startBtn.disabled = true;
+      startBtn.textContent = "Sedang jalan...";
+
+      timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        timeLeftEl.textContent = timeLeft;
+        if(timeLeft <= 0){
+          endGame();
+        }
+      }, 1000);
+
+      spawnInterval = setInterval(spawnHeart, SPAWN_EVERY);
+      spawnHeart();
+    }
+
+    function spawnHeart(){
+      if(!running) return;
+
+      const heart = document.createElement("div");
+      heart.className = "spawn";
+
+      const emojis = ["💙","💚","🤍","💎","✨","💖"];
+      const pick = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.innerHTML = `<div class="emoji">${pick}</div>`;
+
+      const size = 58;
+      const pad = 14;
+      const w = gameArea.clientWidth;
+      const h = gameArea.clientHeight;
+
+      const x = Math.max(pad, Math.floor(Math.random() * (w - size - pad)));
+      const y = Math.max(pad, Math.floor(Math.random() * (h - size - pad)));
+
+      heart.style.left = x + "px";
+      heart.style.top = y + "px";
+
+      heart.addEventListener("pointerdown", () => {
+        if(!running) return;
+
+        const now = Date.now();
+        if(now - lastTapTime <= 900){
+          combo += 1;
+        } else {
+          combo = 1;
+        }
+        lastTapTime = now;
+
+        const base = 1;
+        const bonus = Math.min(4, combo);
+        score += base + bonus - 1;
+
+        scoreEl.textContent = score;
+        comboEl.textContent = combo;
+
+        heart.classList.add("fadeOut");
+        setTimeout(() => heart.remove(), 140);
+      });
+
+      gameArea.appendChild(heart);
+
+      setTimeout(() => {
+        if(heart.isConnected){
+          heart.remove();
+          combo = 0;
+          comboEl.textContent = combo;
+        }
+      }, HEART_LIFETIME);
+    }
+
+    startBtn.addEventListener("click", startGame);
+
+    resetBtn.addEventListener("click", () => {
+      endGame();
+      resetStats();
+      toast("Siap ulang dari awal.");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if(document.hidden && running){
+        endGame();
+      }
+    });
+  </script>
+</body>
+</html>

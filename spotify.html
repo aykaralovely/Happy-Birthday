@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playlist</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="brand"><span class="brandDot"></span> Harlan's Day</div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="letter.html">Surat</a>
+      <a class="active" href="spotify.html">Spotify</a>
+      <a href="gallery.html">Galeri</a>
+            <a href="game.html">Game</a>
+      <a href="final.html">Penutup</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="section card center">
+    <div class="kicker">🎧 Playlist</div>
+    <h1>Lagu yang mengingatkanku pada kamu.</h1>
+    <p>Ada beberapa yang hangat, ada juga yang menenangkan. Semoga kamu suka.</p>
+
+  </section>
+
+  <section class="section card">
+    <h2>These songs say what my heart feels for Harlan Ar Shaka.</h2>
+    <p style="margin-top:-0.4rem;">You’re the Reason I Press Play</p>
+
+    <div class="embed">
+      <iframe
+        style="border:0; width:100%; height:420px;"
+        src="https://open.spotify.com/embed/playlist/2MSYf4UbhfbC33JZqmBSAm?utm_source=generator"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy">
+      </iframe>
+    </div>
+
+    <div class="btnRow" style="justify-content:flex-start;">
+      <a class="btn btnGhost" href="https://open.spotify.com" target="_blank" rel="noopener">
+        Buka Spotify
+      </a>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
